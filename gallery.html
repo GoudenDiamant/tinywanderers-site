@@ -1,250 +1,45 @@
 <!DOCTYPE html>
-<html>
-<head>
-  <title>Tiny Wanderers - Galerij</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="style.css">
-
-  <nav>
-    <ul>
-        <li><a href="/">Home</a></li>
-        <li><a href="/track">Registreer je vondst</a></li>
-        <li><a href="/donations">Donaties</a></li>
-        <li><a href="/gallery">Galerij</a></li>
-    </ul>
-  </nav>
-
-  <style>
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 20px;
-      margin-top: 20px;
-    }
-
-    .card img {
-      width: 100%;
-      border-radius: 10px;
-      margin-bottom: 10px;
-    }
-
-    .small {
-      font-size: 14px;
-      color: #666;
-    }
-  </style>
-</head>
-
-<body>
-
-  
-
-  
-<div class="container">
-  <h1>🌍 Tiny Wanderers - Galerij</h1>
-
-  <!-- UITLEG CARD -->
-  <div class="card">
-    <p>
-      Hier staan alle Tiny Wanderers met een foto en enkele statistieken. Je kunt zoeken (en daarmeen filteren) op codes en namen van de Tiny Wanderers.
-      <br>
-      Je kunt ook sorteren op afstand en leeftijd; dat is de tijd dat een Tiny Wanderer bestaat.
-      <br>
-      Klik op een afbeelding om naar de pagina van die specifieke Tiny Wanderer te gaan.
-    </p>
-  </div>
-
-<!-- SEARCH BAR -->
-  
-  <div class="search-bar">
-  <input
-    type="text"
-    id="searchInput"
-    placeholder="Zoek op naam of code..."
-    oninput="filterGallery()"
-  >
+<html lang="nl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tiny Wanderers - Galerij</title><link rel="stylesheet" href="style.css">
+</head><body>
+<header id="site-header"></header>
+<main>
+<h1>🌍 Galerij</h1>
+<p>Alle Tiny Wanderers met foto en statistieken. Zoek op naam of code, of sorteer op afstand of leeftijd (hoe lang een Tiny Wanderer bestaat). Tik op een beeldje voor zijn eigen pagina.</p>
+<div class="controls">
+  <input id="q" type="search" placeholder="Zoek op naam of code…" aria-label="Zoek op naam of code">
+  <button class="ghost" data-sort="km" aria-pressed="false">🧭 Afstand</button>
+  <button class="ghost" data-sort="days" aria-pressed="false">🕒 Leeftijd</button>
 </div>
-  
-  <!-- KNOPPEN -->
-  <div class="controls">
-    <button onclick="sortBy('distance')">🧭 Afstand</button>
-    <button onclick="sortBy('days')">🕒 Leeftijd</button>
-  </div>
-
-  <!-- GALERIJ -->
-  <div id="gallery" class="grid">
-    <p>Laden...</p>
-  </div>
-</div>
-  
+<div id="gallery" class="grid" aria-live="polite"><p>Laden…</p></div>
+</main>
+<script src="tw.js"></script>
 <script>
-const sheetID = "1hOh85pwC5XPk_brdeRLonqR1YYDOEadiHbaLAdaadmw";
-
-const responsesURL = `https://docs.google.com/spreadsheets/d/${sheetID}/gviz/tq?tqx=out:json&sheet=Formulierreacties 1`;
-const objectsURL = `https://docs.google.com/spreadsheets/d/${sheetID}/gviz/tq?tqx=out:json&sheet=Objects`;
-
-const gallery = document.getElementById("gallery");
-  
-let filteredWanderers = [];
-let wanderers = [];
-let ascending = false;
-
-// helper
-function parseData(data) {
-  const jsonString = data.match(/google\.visualization\.Query\.setResponse\((.*)\);/)[1];
-  return JSON.parse(jsonString).table.rows;
+TW.header("/gallery");
+const el = document.getElementById("gallery"), q = document.getElementById("q");
+let all = [], sort = { key: "code", dir: 1 };
+function render() {
+  const term = q.value.trim().toLowerCase();
+  const list = all.filter(w => !term || w.name.toLowerCase().includes(term) || w.code.toLowerCase().includes(term));
+  if (sort.key !== "code") list.sort((a, b) => (a[sort.key] - b[sort.key]) * sort.dir);
+  el.innerHTML = list.length ? list.map(w => `
+    <a class="tile" href="/object?code=${encodeURIComponent(w.code)}">
+      ${w.photo ? `<img src="${TW.esc(w.photo)}" alt="${TW.esc(w.name)}" loading="lazy">` : ""}
+      <div><h3>${TW.esc(w.name)}</h3>
+      <span class="badge ${w.status}">${TW.STATUS[w.status].icon} ${TW.STATUS[w.status].label}</span>
+      <p class="small" style="margin:6px 0 0">🧭 ${w.km.toLocaleString("nl-NL")} km · 🕒 ${TW.plural(w.days, "dag", "dagen")}<br>${TW.esc(w.code)}</p></div>
+    </a>`).join("") : "<p>Geen Tiny Wanderers gevonden voor deze zoekopdracht.</p>";
 }
-
-// 🌍 afstand
-function getDistance(lat1, lon1, lat2, lon2) {
-  const R = 6371;
-
-  const dLat = (lat2 - lat1) * Math.PI / 180;
-  const dLon = (lon2 - lon1) * Math.PI / 180;
-
-  const a =
-    Math.sin(dLat/2) ** 2 +
-    Math.cos(lat1 * Math.PI / 180) *
-    Math.cos(lat2 * Math.PI / 180) *
-    Math.sin(dLon/2) ** 2;
-
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  return R * c;
-}
-
-// 📅 dagen
-function calcDays(startDate) {
-  if (!startDate) return 0;
-
-  let start;
-
-  if (typeof startDate === "string" && startDate.includes("Date(")) {
-    const parts = startDate.match(/\d+/g);
-    start = new Date(parts[0], parts[1], parts[2]);
-  } else if (typeof startDate === "string" && startDate.includes("-")) {
-    const parts = startDate.split("-");
-    if (parts.length === 3) {
-      start = new Date(parts[0], parts[1] - 1, parts[2]);
-    }
-  } else {
-    start = new Date(startDate);
-  }
-
-  if (!start || isNaN(start)) return 0;
-
-  const now = new Date();
-  return Math.floor((now - start) / (1000 * 60 * 60 * 24));
-}
-
-// 🎨 render
-function renderGallery() {
-  let html = "";
-  
-const list = filteredWanderers.length ? filteredWanderers : wanderers;
-list.forEach(w => {
-    html += `
-      <div class="card" onclick="window.location.href='/object?code=${w.code}'">
-        ${w.photo ? `<img src="${w.photo}">` : ""}
-        <h3>${w.name}</h3>
-        <div class="stat">🧭 ${w.distance} km</div>
-        <div class="stat">🕒 ${w.days} dagen</div>
-        <div class="small">${w.code}</div>
-      </div>
-    `;
-  });
-
-  gallery.innerHTML = html;
-}
-
-// 🔽 sorteren
-function sortBy(type) {
-  ascending = !ascending;
-
-  wanderers.sort((a, b) => {
-    return ascending
-      ? a[type] - b[type]
-      : b[type] - a[type];
-  });
-
-  renderGallery();
-}
-  
-function filterGallery() {
-  const query = document
-    .getElementById("searchInput")
-    .value
-    .toLowerCase()
-    .trim();
-
-  if (!query) {
-    filteredWanderers = [];
-  } else {
-    filteredWanderers = wanderers.filter(w =>
-      (w.name && w.name.toLowerCase().includes(query)) ||
-      (w.code && w.code.toLowerCase().includes(query))
-    );
-  }
-
-  renderGallery();
-}
-// 🚀 data laden
-Promise.all([
-  fetch(responsesURL).then(r => r.text()),
-  fetch(objectsURL).then(r => r.text())
-])
-.then(([responsesText, objectsText]) => {
-
-  const responses = parseData(responsesText);
-  const objects = parseData(objectsText);
-
-  objects.forEach(obj => {
-    const code = obj.c[0]?.v;
-    const name = obj.c[1]?.v || code;
-    const startDate = obj.c[3]?.v;
-    const photo = obj.c[4]?.v || "";
-
-    const entries = responses.filter(r =>
-      r.c[1]?.v?.toString().toUpperCase().startsWith(code)
-    );
-
-    entries.sort((a, b) => new Date(a.c[0]?.v) - new Date(b.c[0]?.v));
-
-    let totalDistance = 0;
-
-    for (let i = 1; i < entries.length; i++) {
-      const prev = entries[i - 1];
-      const curr = entries[i];
-
-      const lat1 = parseFloat(prev.c[6]?.v);
-      const lon1 = parseFloat(prev.c[7]?.v);
-      const lat2 = parseFloat(curr.c[6]?.v);
-      const lon2 = parseFloat(curr.c[7]?.v);
-
-      if (!lat1 || !lon1 || !lat2 || !lon2) continue;
-
-      totalDistance += getDistance(lat1, lon1, lat2, lon2);
-    }
-
-    totalDistance = Math.round(totalDistance);
-    const days = calcDays(startDate);
-
-    wanderers.push({
-      code,
-      name,
-      photo,
-      distance: totalDistance,
-      days
-    });
-  });
-
-  renderGallery();
-
-})
-.catch(err => {
-  gallery.innerHTML = "<p>⚠️ Fout bij laden</p>";
-  console.error(err);
-});
+q.addEventListener("input", render);
+document.querySelectorAll("[data-sort]").forEach(b => b.addEventListener("click", () => {
+  const k = b.dataset.sort;
+  sort = { key: k, dir: sort.key === k ? -sort.dir : -1 };              // eerste klik: hoogste bovenaan
+  document.querySelectorAll("[data-sort]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  render();
+}));
+TW.load().then(l => { all = l; render(); })
+  .catch(e => { el.innerHTML = "<p class='err'>⚠️ De gegevens konden niet worden geladen. Probeer het later opnieuw.</p>"; console.error(e); });
 </script>
-
-</body>
-</html>
+</body></html>
+ 
