@@ -1,59 +1,16 @@
 <!DOCTYPE html>
-<html>
-<head>
-  <title>Tiny Wanderers - Donaties</title>
-  <link rel="stylesheet" href="style.css">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-</head>
-<body style="font-family: Arial; text-align: center; padding: 40px; text-align:start;">
-<nav>
-    <ul>
-        <li><a href="/">Home</a></li>
-        <li><a href="/track">Registreer je vondst</a></li>
-        <li><a href="/donations">Donaties</a></li>
-        <li><a href="/gallery">Galerij</a></li>
-    </ul>
-</nav>
-  <div class="navbar">
-    <input type="text" id="searchInput" placeholder="Zoek je Tiny Wanderer (bijv. TW-001)">
-    <button onclick="searchCode()">Zoek</button>
-      <p style="text-align:center; font-size: 14px;">
-  🔍   Vul de code in die op je Tiny Wanderer staat
-      </p>
-  </div>
-  <div class="card">
-    <h1>🌍 Tiny Wanderers - Donaties</h1>
-    <h3>Donaties</h3>
-    <p>
-      Alle donaties zijn welkom op mijn ko-fi pagina. Hier deel ik soms ook wat foto's, weetjes of 'behind the scenes' van dit project.
-    </p>
-    <p>
-      <h3>Link naar mijn donatiepagina:</h3>
-      <a href="https://ko-fi.com/tinywanderers"> Klik hier om te doneren</a>
-    </p>
-  </div>
-  <script>
-  function searchCode() {
-    let input = document.getElementById("searchInput").value.trim().toUpperCase();
-  
-    // basis validatie
-    if (!input.startsWith("TW-")) {
-      alert("Gebruik een code die start met 'TW-'.");
-      return;
-    }
-  
-    // alleen eerste deel gebruiken (TW-001)
-    const shortCode = input.split("-").slice(0,2).join("-");
-  
-    window.location.href = "/" + shortCode;
-  }
-  </script>
-   <script>
-  document.getElementById("searchInput").addEventListener("keypress", function(e) {
-    if (e.key === "Enter") {
-      searchCode();
-    }
-  });
-  </script>
-</body>
-</html>
+<html lang="nl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tiny Wanderers - Donaties</title><link rel="stylesheet" href="style.css">
+</head><body>
+<header id="site-header"></header>
+<main>
+<h1>🌍 Donaties</h1>
+<div class="card">
+<p>Alle donaties zijn welkom op mijn Ko-fi-pagina. Hier deel ik soms ook foto's, weetjes en 'behind the scenes' van dit project.</p>
+<p><a class="btn" href="https://ko-fi.com/tinywanderers">Doneer via Ko-fi</a></p>
+</div>
+</main>
+<script src="tw.js"></script><script>TW.header("/donations")</script>
+</body></html>
+ 
