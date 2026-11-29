@@ -1,136 +1,70 @@
 <!DOCTYPE html>
-<html>
-<head>
-  <title>Tiny Wanderers</title>
-  <link rel="stylesheet" href="style.css">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-</head>
-<body style="font-family: Arial; text-align: center; padding: 40px; text-align:start;">
-<nav>
-    <ul>
-        <li><a href="/">Home</a></li>
-        <li><a href="/track">Registreer je vondst</a></li>
-        <li><a href="/donations">Donaties</a></li>
-        <li><a href="/gallery">Galerij</a></li>
-    </ul>
-</nav>
-  <div class="navbar">
-    <input type="text" id="searchInput" placeholder="Zoek je Tiny Wanderer (bijv. TW-001)">
-    <button onclick="searchCode()">Zoek</button>
-      <p style="text-align:center; font-size: 14px;">
-  🔍   Vul de code in die op je Tiny Wanderer staat
-      </p>
-  </div>
-  <div class="card">
-    <h1>🌍 Tiny Wanderers</h1>
-  
-    <p style="text-align:start;">
-    Tiny Wanderers zijn kleine voorwerpen die ooit in een 3D-printer zijn gemaakt om nu rond te zwerven en de vinder blij te maken.
-    Allerlei objecten kunnen een Tiny Wanderer zijn, maar momenteel blijft het bij beeldjes van dieren.
-    </p>
-    <p style="text-align:start;">
-      Het zou leuk zijn als een Tiny Wanderer zo ver mogelijk reist, maar het doel is om de vinder blij te maken.
-      Wil de vinder de Tiny Wanderer toch houden, dan mag dat dus ook!
-    </p>
-  </div>
-  <div  class="card">
-  <p style="text-align:start;">
-    <h3> Registreer je vondst hier</h3>
-        <a href="/track" style="font-size: 20px;">
-    📍 Registreer je vondst
-        <br>
-  </a>
-    Dit kan via deze link of de pagina 'Registreer je vondst', bovenaan te zien naast 'Home'. Registreer graag de:
-    <ul style="text-align:start;">
-      <li>De code die bij de Tiny Wanderer hoort;</li>
-      <li>Locatie waar de Tiny Wanderer gevonden is, als dat door de voorganger niet gedaan;</li>
-      <li>Locatie waar de Tiny Wanderer weer weggelegd is als hij verder gaat zwerven;</li>
-      <li>De datum.</li>
-    </ul>
-  <h4>Status</h4>
-    Vermeld naast de locatie en de datum ook de status van de Tiny Wanderer. Elke keer als een beeldje van locatie of eigenaar wisselt, is het gewenst om de status en als dat nodig is het adres opnieuw door te geven.
-    Zo zorgen we er samen voor dat de kaart en statestieken up-to-date blijven! Vul in deze gevallen dus steeds opnieuw het formulier even in, alstublieft. De verschillende statussen zijn:
-    <ul style="text-align:start;">
-      <li>Aan het zwerven: Voor iedereen te vinden (dus (vrijwel) meteen weer ergens weggelegd) </li> 
-      <li>Aan het logeren: Tijdelijk niet meer te vinden (dus voor een tijdje gehouden) </li>
-      <li>Verhuisd: Permanent niet meer te vinden (dus gehouden) </li>
-      <li>Vermist: Tiny Wanderer had ergens moeten liggen, maar is niet aanwezig. Een 'vermissing' zal op de site te zien zijn als 'verhuisd', want de hoop is dat iemand het slechts is vergeten door te geven dat de Tiny Wanderer niet meer zwerven zal!</li>
-    </ul>
-  </p>
+<html lang="nl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tiny Wanderers</title>
+<meta name="description" content="Kleine 3D-geprinte beeldjes die rondzwerven. Vind je er een? Registreer je vondst!">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header id="site-header"></header>
+<main>
+<h1>🌍 Tiny Wanderers</h1>
+<div class="card">
+<p>Tiny Wanderers zijn kleine voorwerpen die ooit in een 3D-printer zijn gemaakt om nu rond te zwerven en de vinder blij te maken. Allerlei objecten kunnen een Tiny Wanderer zijn, maar momenteel blijft het bij beeldjes van dieren.</p>
+<p>Het zou leuk zijn als een Tiny Wanderer zo ver mogelijk reist, maar het doel is om de vinder blij te maken. Wil de vinder de Tiny Wanderer toch houden, dan mag dat dus ook!</p>
 </div>
-  <div class="card">
-    <p style="text-align:start;">
-      <h3>Heb je een Tiny Wanderer gevonden?</h3>
-      Wat leuk dat je een Tiny Wanderer gevonden hebt! Je kunt hem houden of ergens anders terugleggen. 
-      <br>
-      Je kunt 'm ook registreren als hij nog niet op de vindplaats aangegeven stond, op de kaart hieronder.
-      Het zou namelijk leuk zijn als de kaart zo accuraat mogelijk is!
-    </p>
-    <p style="text-align:start;">
-      <h3>Wil je een Tiny Wanderer wegleggen of weggeven?</h3>
-      Leuk dat je met dezelfde Tiny Wanderer wéér iemand bij wil maken :)
-      <br>
-      <h5>Als je 'm weg wil leggen:</h5>
-      Leg de Tiny Wanderer, samen met het bijbehorende briefje op een plek waar deze relatief makkelijk gevonden wordt en er liever ook geen regenwater een rol spelen kan.
-      Denk aan: Miniboekenkastjes op straat, wachtruimtes (met toestemming van de eigenaar/het personeel waar nodig) of misschien helemaal buiten op een elektriciteitskastje
-      op een droge zomerdag. Van alles is mogelijk!
-      <h5>Als je 'm weg wil geven</h5>
-      Je hoeft de Tiny Wanderer niet per se weg te leggen. Je kunt 'm namelijk ook doorgeven aan een familielid of iemand anders die je kent.
-      Dit mag allemaal, want zodra je de vinder bent, ben je de eigenaar! Zorg er wel voor dat één van de twee, de gever of de ontvanger, het formulier invult om de nieuwe status van het beeldje door te geven.
-      
-      </p>
-     <p style="text-align:start;">
-       <h3>Ik vind het een heel leuk project! Kan ik ergens een donatie doen?</h3>
-       Dit hoeft zeker niet, maar mag natuurlijk wel!
-       <br> 
-       Ondanks dat dit project niet duur is, zou het toch leuk zijn om iets extra's te ontvangen.
-       Naast geld voor filament (de grondstof waarmee ik 3D-print) motiveert een donatie natuurlijk enorm.
-       <br>
-       Voel je echter niet verplicht om iets te doneren. Zo wil ik zeker niet overkomen! Doneren kan via de donatiepagina, bovenaan in het menu.
-      
-
-        
-    </div>
-
-  <div class="card">
-    <p style="text-align:start;">
-      <h3>Kaart met de huidige locaties:</h3>
-      <br>
-      <iframe width="600" height="450" src="https://lookerstudio.google.com/embed/reporting/001e4517-e9d0-4b11-9407-870922b4c009/page/oHtuF&refresh=60" frameborder="0" style="border:0" allowfullscreen sandbox="allow-storage-access-by-user-activation allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>
-      <br>
-      BELANGRIJK: Tiny Wanderers bevindt zich in een testfase; de locaties op de kaart kloppen nu niet.
-      <br>
-      Het kan zo zijn dat iemand de Tiny Wanderer heeft verplaatst maar de locatie niet heeft geüpdatet. Er is dus geen garantie dat er een Tiny Wanderer op je wacht op de aangegeven locatie!
-      <br>
-      Op deze kaart staat niet welke Tiny Wanderer op een bepaald plekje ligt. Dit blijft dus een verrassing!
-    </p>
-  </div>
-  
-  <br>
-
-  
-  <script>
-  function searchCode() {
-    let input = document.getElementById("searchInput").value.trim().toUpperCase();
-  
-    // basis validatie
-    if (!input.startsWith("TW-")) {
-      alert("Gebruik een code die start met 'TW-'.");
-      return;
-    }
-  
-    // alleen eerste deel gebruiken (TW-001)
-    const shortCode = input.split("-").slice(0,2).join("-");
-  
-    window.location.href = "/" + shortCode;
-  }
-  </script>
-   <script>
-  document.getElementById("searchInput").addEventListener("keypress", function(e) {
-    if (e.key === "Enter") {
-      searchCode();
-    }
-  });
-  </script>
-</body>
-</html>
+ 
+<section class="stats" id="stats" aria-label="Statistieken"><div class="stat"><b>…</b><span>Statistieken laden</span></div></section>
+ 
+<div class="card">
+<h2>Registreer je vondst</h2>
+<p><a class="btn" href="/track">📍 Registreer je vondst</a></p>
+<p>Registreer graag:</p>
+<ul>
+<li>de code die bij de Tiny Wanderer hoort;</li>
+<li>de locatie waar hij gevonden is, als de vorige vinder dat niet deed;</li>
+<li>de locatie waar je hem weer neerlegt als hij verder gaat zwerven;</li>
+<li>de datum.</li>
+</ul>
+<h3>Status</h3>
+<p>Geef ook de status door. Elke keer dat een beeldje van locatie of eigenaar wisselt, vul je het formulier opnieuw in. Zo blijven de kaart en de statistieken up-to-date. De statussen:</p>
+<ul>
+<li><span class="badge zwerven">🌍 Aan het zwerven</span> voor iedereen te vinden (dus (vrijwel) meteen weer ergens neergelegd).</li>
+<li><span class="badge logeren">🏠 Aan het logeren</span> tijdelijk niet te vinden (voor een tijdje gehouden).</li>
+<li><span class="badge verhuisd">🏡 Verhuisd</span> permanent niet meer te vinden (gehouden).</li>
+<li><strong>Vermist:</strong> hij had ergens moeten liggen, maar is er niet. Op de site telt dit als 'verhuisd', want misschien is iemand vergeten door te geven dat hij niet meer zwerft.</li>
+</ul>
+</div>
+ 
+<div class="card">
+<h2>Heb je een Tiny Wanderer gevonden?</h2>
+<p>Wat leuk! Je mag hem houden of ergens anders neerleggen. Staat zijn vindplaats nog niet op de kaart? Registreer hem dan, zodat de kaart zo accuraat mogelijk blijft.</p>
+<h2>Wil je een Tiny Wanderer neerleggen of weggeven?</h2>
+<p>Leuk dat je met dezelfde Tiny Wanderer weer iemand blij wilt maken :)</p>
+<h3>Neerleggen</h3>
+<p>Leg hem samen met het bijbehorende kaartje op een plek waar hij makkelijk gevonden wordt en liefst niet nat wordt. Denk aan miniboekenkastjes op straat, wachtruimtes (met toestemming van de eigenaar of het personeel) of een elektriciteitskastje op een droge zomerdag.</p>
+<h3>Weggeven</h3>
+<p>Je mag hem ook doorgeven aan een familielid of bekende. Zodra je de vinder bent, ben je de eigenaar! Zorg er wel voor dat de gever of de ontvanger het formulier invult.</p>
+<h2>Kan ik een donatie doen?</h2>
+<p>Dat hoeft zeker niet, maar het mag natuurlijk wel. Naast geld voor filament (de grondstof voor het 3D-printen) motiveert een donatie enorm. Voel je niet verplicht: doneren kan via de <a href="/donations">donatiepagina</a>.</p>
+</div>
+ 
+<div class="card">
+<h2>Kaart met de huidige locaties</h2>
+<div class="map"><iframe title="Kaart met de huidige locaties van Tiny Wanderers" loading="lazy"
+src="https://lookerstudio.google.com/embed/reporting/001e4517-e9d0-4b11-9407-870922b4c009/page/oHtuF&refresh=60"
+allowfullscreen sandbox="allow-storage-access-by-user-activation allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe></div>
+<p class="note">Tiny Wanderers is in een testfase: de locaties op de kaart kloppen nu niet altijd. Misschien heeft iemand een beeldje verplaatst zonder het door te geven, dus er is geen garantie dat er een op je wacht. Op de kaart staat niet welke Tiny Wanderer waar ligt: dat blijft een verrassing!</p>
+</div>
+</main>
+<script src="tw.js"></script>
+<script>
+TW.header("/");
+TW.load().then(list => {
+  const t = TW.totals(list), s = (n, l) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`;
+  document.getElementById("stats").innerHTML =
+    s(t.wanderers, "Tiny Wanderers") + s(t.roaming, "aan het zwerven") + s(t.registrations, "registraties") + s(t.km.toLocaleString("nl-NL") + " km", "samen afgelegd") +
+    (t.farthest ? s(t.farthest.km + " km", `verste reis: ${TW.esc(t.farthest.name)}`) : "");
+}).catch(() => document.getElementById("stats").hidden = true);
+</script>
+</body></html>
+ 
