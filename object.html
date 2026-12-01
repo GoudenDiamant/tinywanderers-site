@@ -56,44 +56,4 @@ else TW.load().then(list => {
   }
 }).catch(err => { out.innerHTML = "<p class='err'>⚠️ De gegevens konden niet worden geladen.</p>"; console.error(err); });
 </script>
-</body></html><!DOCTYPE html>
-<html lang="nl"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tiny Wanderers - Tiny Wanderer</title><link rel="stylesheet" href="style.css">
-</head><body>
-<header id="site-header"></header>
-<main id="content"><p>Laden…</p></main>
-<script src="tw.js"></script>
-<script>
-TW.header("");
-const out = document.getElementById("content");
-const code = TW.shortCode(new URLSearchParams(location.search).get("code"));
-if (!TW.isCode(code)) out.innerHTML = "<h1>Geen geldige code</h1><p>Gebruik de zoekbalk bovenaan met een code als TW-001.</p>";
-else TW.load().then(list => {
-  const w = list.find(x => x.code === code);
-  if (!w) { out.innerHTML = `<h1>Onbekende code</h1><p>❌ ${TW.esc(code)} bestaat niet.</p>`; return; }
-  document.title = `Tiny Wanderers - ${w.name}`;
-  const st = TW.STATUS[w.status], e = w.entries, first = e[0]?.date, last = e.at(-1)?.date;
-  const stat = (n, l) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`;
-  out.innerHTML = `
-    <h1>${TW.esc(w.name)} <span class="small">${TW.esc(w.code)}</span></h1>
-    <div class="card">
-      ${w.photo ? `<img class="hero-img" src="${TW.esc(w.photo)}" alt="${TW.esc(w.name)}">` : ""}
-      <p><span class="badge ${w.status}">${st.icon} ${st.label}</span></p>
-      <div class="stats">
-        ${stat(TW.plural(w.days, "dag", "dagen"), "onderweg")}
-        ${stat(w.km.toLocaleString("nl-NL") + " km", "afgelegd")}
-        ${stat(e.length, "registraties")}
-        ${stat(w.places, w.places === 1 ? "plek" : "verschillende plekken")}
-      </div>
-      <p class="small">Eerste registratie: ${TW.fmtDate(first)} · Laatste registratie: ${TW.fmtDate(last)}</p>
-    </div>
-    <div class="card"><h2>📍 Reisgeschiedenis</h2>
-      ${e.length ? `<ol class="timeline" reversed>${[...e].reverse().map(x => `
-        <li><strong>${TW.esc(x.place)}</strong><br><span class="small">${TW.fmtDate(x.date)} · ${TW.STATUS[x.status].label}</span>
-        ${x.msg ? `<p class="msg">💬 ${TW.esc(x.msg)}</p>` : ""}</li>`).join("")}</ol>` : "<p>Nog geen registraties.</p>"}
-    </div>`;
-}).catch(err => { out.innerHTML = "<p class='err'>⚠️ De gegevens konden niet worden geladen.</p>"; console.error(err); });
-</script>
 </body></html>
- 
