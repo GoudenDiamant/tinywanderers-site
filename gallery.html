@@ -28,7 +28,7 @@ function render() {
       ${w.photo ? `<img src="${TW.esc(w.photo)}" alt="${TW.esc(w.name)}" loading="lazy">` : ""}
       <div><h3>${TW.esc(w.name)}</h3>
       <span class="badge ${w.status}">${TW.STATUS[w.status].icon} ${TW.STATUS[w.status].label}</span>
-      <p class="small" style="margin:6px 0 0">🧭 ${w.km.toLocaleString("nl-NL")} km · 🕒 ${TW.plural(w.days, "dag", "dagen")}<br>${TW.esc(w.code)}</p></div>
+      <p class="small" style="margin:6px 0 0">🧭 ${w.km.toLocaleString("nl-NL")} km · 🕒 ${TW.plural(w.days, "dag", "dagen")} · 🏅 ${w.badges.earned.length}<br>${TW.esc(w.code)}</p></div>
     </a>`).join("") : "<p>Geen Tiny Wanderers gevonden voor deze zoekopdracht.</p>";
 }
 q.addEventListener("input", render);
@@ -42,4 +42,3 @@ TW.load().then(l => { all = l; render(); })
   .catch(e => { el.innerHTML = "<p class='err'>⚠️ De gegevens konden niet worden geladen. Probeer het later opnieuw.</p>"; console.error(e); });
 </script>
 </body></html>
- 
