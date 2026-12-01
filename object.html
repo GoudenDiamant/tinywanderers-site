@@ -37,18 +37,19 @@ else TW.load().then(list => {
       ${w.badges.nextKm ? `<p class="small">Volgende: ${w.badges.nextKm.t}, nog ${w.badges.nextKm.left} km.</p>` : ""}
     </div>
     <div class="card" id="mapCard" hidden><h2>🗺️ Route</h2><div id="routeMap" class="map"></div>
-      <p class="small">Verblijven bij mensen thuis worden niet op de kaart getoond.</p></div>
+      <p class="small" id="mapNote">Punten zijn afgerond op ongeveer een kilometer. De huidige plek en verblijven bij mensen thuis blijven geheim.</p></div>
     <div class="card"><h2>📍 Reisgeschiedenis</h2>
       ${e.length ? `<ol class="timeline" reversed>${[...e].reverse().map(x => `
         <li><strong>${TW.esc(x.shown)}</strong><br><span class="small">${TW.fmtDate(x.date)} · ${TW.STATUS[x.status].label}</span>
         ${x.msg ? `<p class="msg">💬 ${TW.esc(x.msg)}</p>` : ""}</li>`).join("")}</ol>` : "<p>Nog geen registraties.</p>"}
     </div>`;
   const pts = e.filter(x => !x.priv && isFinite(x.lat) && isFinite(x.lon));
-  if (pts.length) {
-    document.getElementById("mapCard").hidden = false;
+  document.getElementById("mapCard").hidden = !e.length;
+  if (!pts.length) { document.getElementById("routeMap").remove(); document.getElementById("mapNote").textContent = "Er zijn nog geen openbare locaties om te tonen."; }
+  else {
     const map = L.map("routeMap", { scrollWheelZoom: false });
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap" }).addTo(map);
-    const ll = pts.map(x => [x.lat, x.lon]);
+    const ll = pts.map(x => [+x.lat.toFixed(2), +x.lon.toFixed(2)]); // bewust afgerond: nooit een exacte tuin
     if (ll.length > 1) L.polyline(ll, { color: "#2d6a4f", weight: 4, dashArray: "8 8" }).addTo(map);
     pts.forEach((x, i) => L.circleMarker(ll[i], { radius: i === pts.length - 1 ? 10 : 6, color: "#fff", weight: 2, fillOpacity: 1, fillColor: i === 0 ? "#3a78c9" : "#2d8a5e" })
       .bindTooltip(`${TW.esc(x.shown)}<br>${TW.fmtDate(x.date)}`).addTo(map));
@@ -57,3 +58,4 @@ else TW.load().then(list => {
 }).catch(err => { out.innerHTML = "<p class='err'>⚠️ De gegevens konden niet worden geladen.</p>"; console.error(err); });
 </script>
 </body></html>
+ 
