@@ -1,6 +1,64 @@
 <!DOCTYPE html>
 <html lang="nl"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tiny Wanderers - Tiny Wanderer</title><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header id="site-header"></header>
+<main id="content"><p>Laden…</p></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="tw.js"></script>
+<script>
+TW.header("");
+const out = document.getElementById("content");
+const code = TW.shortCode(new URLSearchParams(location.search).get("code"));
+if (!TW.isCode(code)) out.innerHTML = "<h1>Geen geldige code</h1><p>Gebruik de zoekbalk bovenaan met een code als TW-001.</p>";
+else TW.load().then(list => {
+  const w = list.find(x => x.code === code);
+  if (!w) { out.innerHTML = `<h1>Onbekende code</h1><p>❌ ${TW.esc(code)} bestaat niet.</p>`; return; }
+  document.title = `Tiny Wanderers - ${w.name}`;
+  const st = TW.STATUS[w.status], e = w.entries, first = e[0]?.date, last = e.at(-1)?.date;
+  const stat = (n, l) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`;
+  out.innerHTML = `
+    <h1>${TW.esc(w.name)} <span class="small">${TW.esc(w.code)}</span></h1>
+    <div class="card">
+      ${w.photo ? `<img class="hero-img" src="${TW.esc(w.photo)}" alt="${TW.esc(w.name)}">` : ""}
+      <p><span class="badge ${w.status}">${st.icon} ${st.label}</span></p>
+      <div class="stats">
+        ${stat(TW.plural(w.days, "dag", "dagen"), "onderweg")}
+        ${stat(w.km.toLocaleString("nl-NL") + " km", "afgelegd")}
+        ${stat(e.length, "registraties")}
+        ${stat(w.places, w.places === 1 ? "plek" : "verschillende plekken")}
+      </div>
+      <p class="small">Eerste registratie: ${TW.fmtDate(first)} · Laatste registratie: ${TW.fmtDate(last)}</p>
+    </div>
+    <div class="card"><h2>🏅 Mijlpalen</h2>
+      ${w.badges.earned.length ? `<ul class="badges">${w.badges.earned.map(m => `<li class="pill">${m.i} ${m.t}</li>`).join("")}</ul>` : "<p>Nog geen mijlpalen, de reis begint pas.</p>"}
+      ${w.badges.nextKm ? `<p class="small">Volgende: ${w.badges.nextKm.t}, nog ${w.badges.nextKm.left} km.</p>` : ""}
+    </div>
+    <div class="card" id="mapCard" hidden><h2>🗺️ Route</h2><div id="routeMap" class="map"></div>
+      <p class="small">Verblijven bij mensen thuis worden niet op de kaart getoond.</p></div>
+    <div class="card"><h2>📍 Reisgeschiedenis</h2>
+      ${e.length ? `<ol class="timeline" reversed>${[...e].reverse().map(x => `
+        <li><strong>${TW.esc(x.shown)}</strong><br><span class="small">${TW.fmtDate(x.date)} · ${TW.STATUS[x.status].label}</span>
+        ${x.msg ? `<p class="msg">💬 ${TW.esc(x.msg)}</p>` : ""}</li>`).join("")}</ol>` : "<p>Nog geen registraties.</p>"}
+    </div>`;
+  const pts = e.filter(x => !x.priv && isFinite(x.lat) && isFinite(x.lon));
+  if (pts.length) {
+    document.getElementById("mapCard").hidden = false;
+    const map = L.map("routeMap", { scrollWheelZoom: false });
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap" }).addTo(map);
+    const ll = pts.map(x => [x.lat, x.lon]);
+    if (ll.length > 1) L.polyline(ll, { color: "#2d6a4f", weight: 4, dashArray: "8 8" }).addTo(map);
+    pts.forEach((x, i) => L.circleMarker(ll[i], { radius: i === pts.length - 1 ? 10 : 6, color: "#fff", weight: 2, fillOpacity: 1, fillColor: i === 0 ? "#3a78c9" : "#2d8a5e" })
+      .bindTooltip(`${TW.esc(x.shown)}<br>${TW.fmtDate(x.date)}`).addTo(map));
+    ll.length > 1 ? map.fitBounds(ll, { padding: [30, 30], maxZoom: 15 }) : map.setView(ll[0], 14);
+  }
+}).catch(err => { out.innerHTML = "<p class='err'>⚠️ De gegevens konden niet worden geladen.</p>"; console.error(err); });
+</script>
+</body></html><!DOCTYPE html>
+<html lang="nl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tiny Wanderers - Tiny Wanderer</title><link rel="stylesheet" href="style.css">
 </head><body>
 <header id="site-header"></header>
