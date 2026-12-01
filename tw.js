@@ -5,13 +5,13 @@ const TW = (() => {
   const TABS = { responses: "Formulierreacties 1", objects: "Objects" }; // exacte tabnamen controleren!
   const R = { ts: 0, code: 1, place: 2, date: 3, msg: 4, status: 5, lat: 6, lon: 7 }; // kolommen formulierreacties
   const O = { code: 0, name: 1, status: 2, start: 3, photo: 4 };                       // kolommen Objects
- 
+
   // ---- Hulpfuncties ------------------------------------------------------
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const shortCode = c => String(c || "").trim().toUpperCase().split("-").slice(0, 2).join("-"); // TW-001-KWJUP -> TW-001
   const isCode = c => /^TW-\d+$/.test(c);
   const cell = (row, i) => row.c[i]?.v ?? null;
- 
+
   function parseDate(v) {
     if (v == null || v === "") return null;
     if (v instanceof Date) return v;
@@ -26,13 +26,13 @@ const TW = (() => {
   const fmtDate = d => d ? d.toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" }) : "Onbekend";
   const daysBetween = (a, b) => Math.max(0, Math.floor((b - a) / 864e5));
   const plural = (n, one, many) => `${n.toLocaleString("nl-NL")} ${n === 1 ? one : many}`;
- 
+
   function km(a, b) {
     const t = x => x * Math.PI / 180, dLat = t(b.lat - a.lat), dLon = t(b.lon - a.lon);
     const h = Math.sin(dLat / 2) ** 2 + Math.cos(t(a.lat)) * Math.cos(t(b.lat)) * Math.sin(dLon / 2) ** 2;
     return 12742 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
   }
- 
+
   // Vermist telt op de site als verhuisd (zoals uitgelegd op de homepage).
   function normStatus(s) {
     s = String(s || "").toLowerCase();
@@ -47,7 +47,21 @@ const TW = (() => {
     verhuisd: { icon: "🏡", label: "Verhuisd" },
     onbekend: { icon: "❔", label: "Onbekend" },
   };
- 
+
+  // ---- Mijlpalen ---------------------------------------------------------
+  const MILESTONES = [
+    { k: "reg", n: 2, i: "🎒", t: "Eerste reis" }, { k: "reg", n: 5, i: "📮", t: "5 registraties" }, { k: "reg", n: 10, i: "🌟", t: "10 registraties" },
+    { k: "km", n: 10, i: "👟", t: "Eerste 10 km" }, { k: "km", n: 50, i: "🚲", t: "50 km gereisd" }, { k: "km", n: 100, i: "🚆", t: "100 km gereisd" }, { k: "km", n: 250, i: "✈️", t: "250 km gereisd" },
+    { k: "days", n: 30, i: "🗓️", t: "30 dagen onderweg" }, { k: "days", n: 100, i: "🏅", t: "100 dagen onderweg" }, { k: "days", n: 365, i: "🎂", t: "Een jaar onderweg" },
+    { k: "places", n: 5, i: "📍", t: "5 verschillende plekken" },
+  ];
+  function milestones(w) {
+    const v = { km: w.km, days: w.days, reg: w.entries.length, places: w.places };
+    const earned = MILESTONES.filter(m => v[m.k] >= m.n);
+    const nk = MILESTONES.find(m => m.k === "km" && v.km < m.n);
+    return { earned, nextKm: nk ? { t: nk.t, left: nk.n - v.km } : null };
+  }
+
   // ---- Data laden --------------------------------------------------------
   async function fetchTab(name) {
     const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(name)}`;
@@ -56,7 +70,7 @@ const TW = (() => {
     if (json.status === "error") throw new Error(`Tabblad "${name}": ${json.errors?.[0]?.detailed_message || "fout"}`);
     return json.table.rows || [];
   }
- 
+
   let cache;
   function load() {
     return cache ??= Promise.all([fetchTab(TABS.responses), fetchTab(TABS.objects)]).then(([resp, objs]) => {
@@ -79,6 +93,7 @@ const TW = (() => {
       const now = new Date(), list = [];
       for (const w of byCode.values()) {
         const t = e => (e.date || e.ts || 0).valueOf();
+        for (const e of w.entries) { e.priv = e.status !== "zwerven"; e.shown = e.priv ? "Bij iemand thuis" : e.place; } // thuisadressen nooit tonen
         w.entries.sort((a, b) => t(a) - t(b));           // één vaste volgorde voor alles
         const last = w.entries.at(-1);
         w.status = last ? last.status : normStatus(w.objStatus);
@@ -92,14 +107,15 @@ const TW = (() => {
           prev = e;
         }
         w.km = Math.round(dist);
-        w.places = new Set(w.entries.map(e => e.place.trim().toLowerCase())).size;
+        w.places = new Set(w.entries.filter(e => !e.priv).map(e => e.place.trim().toLowerCase())).size;
+        w.badges = milestones(w);
         list.push(w);
       }
       list.sort((a, b) => a.code.localeCompare(b.code, "nl", { numeric: true }));
       return list;
     });
   }
- 
+
   function totals(list) {
     const far = list.reduce((m, w) => (w.km > (m?.km ?? -1) ? w : m), null);
     return {
@@ -110,7 +126,7 @@ const TW = (() => {
       farthest: far && far.km > 0 ? far : null,
     };
   }
- 
+
   // ---- Gedeelde header ---------------------------------------------------
   function header(active) {
     const link = (h, t) => `<a href="${h}"${active === h ? ' aria-current="page"' : ""}>${t}</a>`;
@@ -128,7 +144,6 @@ const TW = (() => {
       location.href = "/object?code=" + encodeURIComponent(c);
     });
   }
- 
+
   return { load, totals, header, esc, fmtDate, plural, shortCode, isCode, STATUS };
 })();
- 
