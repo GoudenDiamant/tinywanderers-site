@@ -1,14 +1,7 @@
 /* Tiny Wanderers – gedeeld script. ALLE cijfers worden hier berekend, zodat elke pagina dezelfde waarden toont. */
 const TW = (() => {
   // ---- Instellingen ------------------------------------------------------
-  const SHEET_ID = "1hOh85pwC5XPk_brdeRLonqR1YYDOEadiHbaLAdaadmw";
-  const TABS = { responses: "Formulierreacties 1", objects: "Objects" }; // exacte tabnamen controleren!
-  const R = { ts: 0, code: 1, place: 2, date: 3, msg: 4, status: 5, lat: 6, lon: 7 }; // kolommen formulierreacties
-  const O = { code: 0, name: 1, status: 2, start: 3, photo: 4 };                       // kolommen Objects
- 
-  // ---- Privacy -----------------------------------------------------------
-  const TOON_PLAATS = false; // true = getypte plaats/adres van eerdere registraties tonen (alleen met toestemming van de plekhouders)
-  // De huidige plek van een zwervend beeldje blijft altijd geheim; thuisverblijven worden nooit getoond.
+  const API_URL = "https://script.google.com/macros/s/AKfycbwMqlQGELgZuozWQy-6qRqPqud45NBj3CZSc3jVqNtPVg0LsZVEvEN9-q6OfA1eF2dT/exec"; // de /exec-URL van je Apps Script-webapp (zie webapp.gs)
  
   // ---- Hulpfuncties ------------------------------------------------------
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -31,20 +24,6 @@ const TW = (() => {
   const daysBetween = (a, b) => Math.max(0, Math.floor((b - a) / 864e5));
   const plural = (n, one, many) => `${n.toLocaleString("nl-NL")} ${n === 1 ? one : many}`;
  
-  function km(a, b) {
-    const t = x => x * Math.PI / 180, dLat = t(b.lat - a.lat), dLon = t(b.lon - a.lon);
-    const h = Math.sin(dLat / 2) ** 2 + Math.cos(t(a.lat)) * Math.cos(t(b.lat)) * Math.sin(dLon / 2) ** 2;
-    return 12742 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
-  }
- 
-  // Vermist telt op de site als verhuisd (zoals uitgelegd op de homepage).
-  function normStatus(s) {
-    s = String(s || "").toLowerCase();
-    if (/zwer[fv]/.test(s)) return "zwerven";
-    if (s.includes("logeer")) return "logeren";
-    if (s.includes("verhuis") || s.includes("vermist")) return "verhuisd";
-    return "onbekend";
-  }
   const STATUS = {
     zwerven: { icon: "🌍", label: "Aan het zwerven" },
     logeren: { icon: "🏠", label: "Aan het logeren" },
@@ -66,61 +45,20 @@ const TW = (() => {
     return { earned, nextKm: nk ? { t: nk.t, left: nk.n - v.km } : null };
   }
  
-  // ---- Data laden --------------------------------------------------------
-  async function fetchTab(name) {
-    const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(name)}`;
-    const text = await (await fetch(url)).text();
-    const json = JSON.parse(text.slice(text.indexOf("(") + 1, text.lastIndexOf(")")));
-    if (json.status === "error") throw new Error(`Tabblad "${name}": ${json.errors?.[0]?.detailed_message || "fout"}`);
-    return json.table.rows || [];
-  }
- 
+  // ---- Data laden (opgeschoond aangeleverd door de Apps Script-webapp) -----
   let cache;
   function load() {
-    return cache ??= Promise.all([fetchTab(TABS.responses), fetchTab(TABS.objects)]).then(([resp, objs]) => {
-      const byCode = new Map();
-      for (const o of objs) {
-        const code = shortCode(cell(o, O.code));
-        if (!isCode(code)) continue;
-        byCode.set(code, { code, name: cell(o, O.name) || code, photo: cell(o, O.photo) || "", objStatus: cell(o, O.status), start: parseDate(cell(o, O.start)), entries: [] });
-      }
-      for (const r of resp) {
-        const code = shortCode(cell(r, R.code));
-        const w = byCode.get(code);              // onbekende codes worden genegeerd
-        if (!w) continue;
-        w.entries.push({
-          ts: parseDate(cell(r, R.ts)), date: parseDate(cell(r, R.date)), place: cell(r, R.place) || "Onbekend",
-          msg: cell(r, R.msg) || "", status: normStatus(cell(r, R.status)),
-          lat: parseFloat(cell(r, R.lat)), lon: parseFloat(cell(r, R.lon)),
-        });
-      }
-      const now = new Date(), list = [];
-      for (const w of byCode.values()) {
-        const t = e => (e.date || e.ts || 0).valueOf();
-        w.entries.sort((a, b) => t(a) - t(b));           // één vaste volgorde voor alles
-        const last = w.entries.at(-1);
-        w.status = last ? last.status : normStatus(w.objStatus);
-        w.entries.forEach((e, i) => {
-          const huidig = i === w.entries.length - 1 && w.status === "zwerven";
-          e.priv = e.status !== "zwerven" || huidig;
-          e.shown = e.status !== "zwerven" ? "Bij iemand thuis" : huidig ? "Op dit moment een verrassing 🤫" : TOON_PLAATS ? e.place : `Plek ${i + 1}`;
-        });
-        w.begin = w.start || w.entries[0]?.date || w.entries[0]?.ts || null;
+    return cache ??= fetch(API_URL).then(r => r.json()).then(data => {
+      if (!data.wanderers) throw new Error(data.error || "Onverwachte respons");
+      const now = new Date();
+      return data.wanderers.map(w => {
+        const entries = w.entries.map(e => ({ ...e, date: parseDate(e.date), lat: e.lat ?? NaN, lon: e.lon ?? NaN }));
+        const last = entries.at(-1), out = { ...w, entries, begin: parseDate(w.start) || entries[0]?.date || null };
         const end = (w.status === "verhuisd" && last?.date) ? last.date : now; // stopt met tellen als hij niet meer zwerft
-        w.days = w.begin ? daysBetween(w.begin, end) : 0;
-        let dist = 0, prev = null;
-        for (const e of w.entries) {
-          if (!isFinite(e.lat) || !isFinite(e.lon)) continue; // ontbrekende coördinaten: sla over, maar brug naar laatst bekende
-          if (prev) dist += km(prev, e);
-          prev = e;
-        }
-        w.km = Math.round(dist);
-        w.places = new Set(w.entries.filter(e => e.status === "zwerven").map(e => e.place.trim().toLowerCase())).size;
-        w.badges = milestones(w);
-        list.push(w);
-      }
-      list.sort((a, b) => a.code.localeCompare(b.code, "nl", { numeric: true }));
-      return list;
+        out.days = out.begin ? daysBetween(out.begin, end) : 0;
+        out.badges = milestones(out);
+        return out;
+      }).sort((a, b) => a.code.localeCompare(b.code, "nl", { numeric: true }));
     });
   }
  
