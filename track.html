@@ -13,36 +13,3 @@
 </main>
 <script src="tw.js"></script><script>TW.header("/track")</script>
 </body></html>
- <!DOCTYPE html>
-<html>
-<head>
-  <title>Track je vondst</title>
-  <link rel="stylesheet" href="style.css">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-</head>
-<body style="font-family: Arial; text-align: center; padding: 40px;">
-  <script>
-    function searchCode() {
-    let input = document.getElementById("searchInput").value.trim().toUpperCase();
-  
-    // basis validatie
-    if (!input.startsWith("TW-")) {
-      alert("Gebruik een code die start met 'TW-'.");
-      return;
-    }
-  
-    // alleen eerste deel gebruiken (TW-001)
-    const shortCode = input.split("-").slice(0,2).join("-");
-  
-    window.location.href = "/" + shortCode;
-  }
-  </script>
-  <script>
-  document.getElementById("searchInput").addEventListener("keypress", function(e) {
-    if (e.key === "Enter") {
-      searchCode();
-    }
-  });
-  </script>
-</body>
-</html>
