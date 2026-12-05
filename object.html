@@ -32,7 +32,7 @@ else TW.load().then(list => {
       </div>
       <p class="small">Eerste registratie: ${TW.fmtDate(first)} · Laatste registratie: ${TW.fmtDate(last)}</p>
     </div>
-    ${w.story ? `<div class="card"><h2>📖 Het verhaal van ${TW.esc(w.name)}</h2>${w.story.split(/\n+/).map(p => `<p>${TW.esc(p)}</p>`).join("")}<p class="small">Dit verhaal is volledig verzonnen.</p></div>` : ""}
+    ${w.story ? `<div class="card"><h2>📖 Het verhaal van ${TW.esc(w.name)}</h2>${w.story.split(/\n+/).map(p => `<p>${TW.esc(p)}</p>`).join("")}<p class="small">Dit verhaal is uiteraard fictief. </p></div>` : ""}
     <div class="card"><h2>🏅 Mijlpalen</h2>
       ${w.badges.earned.length ? `<ul class="badges">${w.badges.earned.map(m => `<li class="pill">${m.i} ${m.t}</li>`).join("")}</ul>` : "<p>Nog geen mijlpalen, de reis begint pas.</p>"}
       ${w.badges.nextKm ? `<p class="small">Volgende: ${w.badges.nextKm.t}, nog ${w.badges.nextKm.left} km.</p>` : ""}
