@@ -1,7 +1,7 @@
 /* Tiny Wanderers – gedeeld script. ALLE cijfers worden hier berekend, zodat elke pagina dezelfde waarden toont. */
 const TW = (() => {
   // ---- Instellingen ------------------------------------------------------
-  const CONTACT_EMAIL = "JOUW@EMAILADRES.NL"; // <- invullen: wordt getoond in de footer van elke pagina
+  const CONTACT_EMAIL = "tinywanderersproject@gmail.com"; // <- invullen: wordt getoond in de footer van elke pagina
   const API_URL = "https://script.google.com/macros/s/AKfycbwMqlQGELgZuozWQy-6qRqPqud45NBj3CZSc3jVqNtPVg0LsZVEvEN9-q6OfA1eF2dT/exec"; // de /exec-URL van je Apps Script-webapp (zie webapp.gs)
 
   // ---- Hulpfuncties ------------------------------------------------------
